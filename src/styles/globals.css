@@ -235,6 +235,11 @@
   .scrollbar-thin::-webkit-scrollbar-thumb { background: rgb(var(--border-strong) / 0.8); border: 2px solid rgb(var(--surface-muted)); }
 }
 
+/* Keyboard navigation: highlighted table row (Up/Down, Enter opens it) and focused links/buttons. */
+tr[data-kbd-row]:focus { outline: 2px solid rgb(var(--primary)); outline-offset: -2px; background: rgb(var(--primary-soft) / 0.9) !important; }
+tr[data-kbd-row]:focus td { background: transparent !important; }
+a:focus-visible, button:focus-visible { outline: 2px dotted rgb(var(--primary)); outline-offset: 1px; }
+
 .print-portal { display: none; }
 .print-only { display: none; }
 

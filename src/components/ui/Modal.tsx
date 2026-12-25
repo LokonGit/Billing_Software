@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/utils/cn";
@@ -34,16 +34,25 @@ function unlockScroll() {
 
 /** Accessible modal dialog rendered in a portal. */
 export function CustomModal({ open, onClose, title, description, children, footer, size = "md", className, bodyClassName }: CustomModalProps) {
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  // Element that had focus when the dialog opened (read during render – autofocus inside the dialog runs before effects).
+  const opener = useRef<HTMLElement | null>(null);
+  const wasOpen = useRef(false);
+  if (open && !wasOpen.current && typeof document !== "undefined") opener.current = document.activeElement as HTMLElement | null;
+  wasOpen.current = open;
   useEffect(() => {
     if (!open) return;
     // Esc closes only the top-most dialog; preventDefault marks the key as used, so the Esc
     // "close / back" shortcut of the screen underneath does not also fire once the dialog is gone.
     const token = {};
     escStack.push(token);
+    // Give focus back to where it was (e.g. the bill field that opened a picker) when the dialog closes.
+    const returnTo = opener.current;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented || escStack[escStack.length - 1] !== token) return;
       e.preventDefault();
-      onClose();
+      onCloseRef.current();
     };
     document.addEventListener("keydown", onKey);
     lockScroll();
@@ -51,9 +60,12 @@ export function CustomModal({ open, onClose, title, description, children, foote
       document.removeEventListener("keydown", onKey);
       const i = escStack.lastIndexOf(token);
       if (i >= 0) escStack.splice(i, 1);
+      if (returnTo && returnTo !== document.body && document.contains(returnTo)) window.setTimeout(() => {
+        if (document.contains(returnTo) && (document.activeElement === document.body || !document.activeElement)) returnTo.focus({ preventScroll: true });
+      }, 0);
       unlockScroll();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open || typeof document === "undefined") return null;
   return createPortal(

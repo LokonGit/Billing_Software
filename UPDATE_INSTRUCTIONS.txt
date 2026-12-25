@@ -1,17 +1,20 @@
-BillBook - Deployment build fix (complete sync)
-================================================
-Why the deployment failed: files removed in the desktop-UI update (ClientDetails.tsx, useClientStore.ts, lib/mock/*, ...)
-were still in the deployed code. A ZIP can only add or replace files, so they were never deleted, and the
-production type check failed on them ("Module '@/types' has no exported member 'Client'").
-
-Fix:
+BillBook - Keyboard navigation (Enter / arrow keys) update
+===========================================================
 1. Extract this ZIP into the frontend root (BillBook/frontend/nextjs-frontend, the folder with package.json)
-   and choose "Replace All". It contains every changed file of BillBook up to the latest update, so it also
-   repairs any earlier update that was only partly applied. The 10 obsolete files are replaced by empty,
-   harmless placeholders - this alone makes the build pass.
-2. Recommended clean-up: run delete-obsolete.sh (macOS/Linux) or delete-obsolete.bat / .ps1 (Windows)
-   from the frontend root to remove those placeholders completely.
-3. Run: npm install   then   npm run build   (should finish with "Compiled successfully").
-4. Commit and push ALL changes, including the deleted files (e.g. "git add -A"), then redeploy.
+   and choose "Replace All". 10 files: 8 replaced, 2 new. Nothing to delete, no npm install needed.
+2. Run: npm run dev  (or npm run build) and refresh the browser.
+3. For deployment: git add -A, commit, push.
+
+Keys (every screen)
+- Home screen: Enter -> menu bar (Transaction). Left/Right -> other menus. Enter or Down -> open the menu,
+  Up/Down -> choose, Enter -> open. Esc -> back to the menu bar.
+- Any screen with nothing selected: Enter -> first field (forms) ; Down -> first row (lists).
+- Enter -> next field. Shift+Enter -> previous field (in a multi-line box: new line).
+  After the last field Enter goes to Save (then Enter saves) or submits the dialog.
+- Up/Down -> previous/next field, row, link or button in the current section.
+  Dropdowns: type the first letters, or Space / Alt+Down to open the list.
+- Lists: Up/Down highlight a row, Enter opens it, Esc comes back.
+- Sales bill: Enter through all fields; Enter on Party opens the party list (Enter picks and moves on);
+  type an item + Enter -> Qty; Enter on the empty item row leaves the grid -> ... -> Save.
 
 You can delete this file afterwards.

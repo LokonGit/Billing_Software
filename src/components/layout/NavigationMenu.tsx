@@ -105,11 +105,14 @@ export function MenuBar() {
   const [cursor, setCursor] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpenIdx(null), []);
+  const topButton = (i: number) => ref.current?.querySelectorAll<HTMLButtonElement>(":scope > div > button")[i];
+  /** Closes the open menu and leaves the menu-bar title highlighted (keyboard users continue from there). */
+  const closeToBar = useCallback((i: number) => { setOpenIdx(null); window.setTimeout(() => topButton(i)?.focus(), 0); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useClickOutside([ref], close, openIdx !== null);
   const { open, ui } = useMenuCommands();
   const { keysFor } = useShortcutContext();
 
-  useShortcut("nav.sidebar", () => { setOpenIdx(0); setCursor(0); });
+  useShortcut("nav.sidebar", () => { setOpenIdx(0); setCursor(0); topButton(0)?.focus(); });
   useEffect(close, [pathname, close]);
 
   const choose = (c: NavChild) => { close(); open(c.href); };
@@ -118,12 +121,12 @@ export function MenuBar() {
     if (openIdx === null) return;
     const items = NAVIGATION[openIdx].children ?? [];
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { e.preventDefault(); close(); }
+      if (e.key === "Escape") { e.preventDefault(); closeToBar(openIdx); }
       else if (e.key === "ArrowDown") { e.preventDefault(); setCursor((c) => (c + 1) % items.length); }
       else if (e.key === "ArrowUp") { e.preventDefault(); setCursor((c) => (c - 1 + items.length) % items.length); }
-      else if (e.key === "ArrowRight") { e.preventDefault(); setOpenIdx((i) => ((i ?? 0) + 1) % NAVIGATION.length); setCursor(0); }
-      else if (e.key === "ArrowLeft") { e.preventDefault(); setOpenIdx((i) => ((i ?? 0) - 1 + NAVIGATION.length) % NAVIGATION.length); setCursor(0); }
-      else if (e.key === "Enter") { e.preventDefault(); const c = items[cursor]; if (c) choose(c); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); const i = (openIdx + 1) % NAVIGATION.length; setOpenIdx(i); setCursor(0); topButton(i)?.focus(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); const i = (openIdx - 1 + NAVIGATION.length) % NAVIGATION.length; setOpenIdx(i); setCursor(0); topButton(i)?.focus(); }
+      else if (e.key === "Enter") { e.preventDefault(); const c = items[cursor]; if (c) { (document.activeElement as HTMLElement | null)?.blur(); choose(c); } }
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
@@ -138,6 +141,14 @@ export function MenuBar() {
           <div key={item.label} className="relative" onMouseEnter={() => openIdx !== null && (setOpenIdx(idx), setCursor(-1))}>
             <button
               onClick={() => { setOpenIdx(isOpen ? null : idx); setCursor(-1); }}
+              onKeyDown={(e) => {
+                // Menu-bar titles: ← → move between titles, Enter / ↓ open the menu with its first entry selected.
+                if (openIdx !== null) return;
+                const n = NAVIGATION.length;
+                if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); topButton((idx + (e.key === "ArrowRight" ? 1 : n - 1)) % n)?.focus(); }
+                else if (e.key === "Enter" || e.key === "ArrowDown" || e.key === " ") { e.preventDefault(); setOpenIdx(idx); setCursor(0); }
+                else if (e.key === "Escape") { e.preventDefault(); e.currentTarget.blur(); }
+              }}
               className={cn(
                 "flex h-full items-center px-2.5 text-[12px] font-bold text-fg",
                 isOpen ? "bg-[rgb(var(--head))] text-head-fg" : "hover:bg-primary-soft",

@@ -1,5 +1,6 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { advanceFrom } from "@/lib/keyboardNav";
 import { Phone, Plus, Search, UserRound } from "lucide-react";
 import type { Party } from "@/types";
 import { Button } from "@/components/ui/Button";
@@ -19,7 +20,9 @@ import { useShortcut } from "@/context/ShortcutContext";
  */
 export function PartySelector({ value, role, onSelect, invalid, disabled, shortcut = true }: { value: string; role?: "Debtor" | "Creditor"; onSelect: (p: Party) => void; invalid?: boolean; disabled?: boolean; shortcut?: boolean }) {
   const [open, setOpen] = useState(false);
-  useShortcut("form.party", () => setOpen(true), shortcut && !disabled);
+  const fieldRef = useRef<HTMLButtonElement>(null);
+  const viaKeyboard = useRef(false);
+  useShortcut("form.party", () => { viaKeyboard.current = true; setOpen(true); }, shortcut && !disabled);
   const noun = role ?? "Party";
   const [addOpen, setAddOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -35,19 +38,28 @@ export function PartySelector({ value, role, onSelect, invalid, disabled, shortc
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [parties, role, q]);
 
+  // Start on the party already chosen, so Enter keeps it.
+  useEffect(() => {
+    if (open) setCursor(Math.max(0, list.findIndex((p) => p.name === value)));
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const choose = (p: Party) => {
     onSelect(p);
     setOpen(false);
     setQ("");
+    // Picked with the keyboard: continue with the next field of the bill.
+    if (viaKeyboard.current) advanceFrom(fieldRef.current);
+    viaKeyboard.current = false;
   };
 
   return (
     <>
       <div className="flex">
         <button
+          ref={fieldRef}
           type="button"
           disabled={disabled}
-          onClick={() => setOpen(true)}
+          onClick={(e) => { viaKeyboard.current = e.detail === 0; setOpen(true); }}
           className={cn("field-base flex items-center gap-2 rounded-r-none text-left", invalid && "field-error")}
         >
           <UserRound className="h-4 w-4 shrink-0 text-fg-subtle" />
@@ -87,7 +99,7 @@ export function PartySelector({ value, role, onSelect, invalid, disabled, shortc
             onKeyDown={(e) => {
               if (e.key === "ArrowDown") { e.preventDefault(); setCursor((c) => Math.min(c + 1, list.length - 1)); }
               if (e.key === "ArrowUp") { e.preventDefault(); setCursor((c) => Math.max(c - 1, 0)); }
-              if (e.key === "Enter" && list[cursor]) { e.preventDefault(); choose(list[cursor]); }
+              if (e.key === "Enter" && list[cursor]) { e.preventDefault(); viaKeyboard.current = true; choose(list[cursor]); }
             }}
             placeholder="Type name, phone or GSTIN…"
           />

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useMemo, useRef, useState } from "react";
+import { advanceFrom } from "@/lib/keyboardNav";
 import { ChevronDown, Package } from "lucide-react";
 import type { Item } from "@/types";
 import { Popover } from "@/components/ui/Popover";
@@ -17,6 +18,9 @@ export function ItemSelector({ value, onSelect, onTextChange, priceField, invali
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState<string | null>(null);
   const [cursor, setCursor] = useState(0);
+  /** True once the user typed or moved through the list – only then does Enter pick an item. */
+  const [picking, setPicking] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
   const anchor = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const items = useMasterStore((s) => s.items);
@@ -30,24 +34,41 @@ export function ItemSelector({ value, onSelect, onTextChange, priceField, invali
     [items, term],
   );
 
-  const choose = (item: Item) => {
+  const choose = (item: Item, viaKeyboard = false) => {
     onSelect(item);
     close();
+    setPicking(false);
+    if (viaKeyboard) {
+      // Continue with Qty of the same row (fallback: the next field).
+      const el = input.current;
+      window.setTimeout(() => {
+        const qty = el?.closest("tr")?.querySelector<HTMLInputElement>("[data-after-pick] input:not([disabled])");
+        if (qty) { qty.focus(); qty.select(); } else advanceFrom(el);
+      }, 60);
+    }
   };
 
   return (
     <div ref={anchor} className="relative min-w-[14rem]">
       <input
+        ref={input}
+        role="combobox"
+        aria-expanded={open}
         value={query ?? value}
         disabled={disabled}
-        onFocus={() => { setOpen(true); setCursor(0); }}
-        onChange={(e) => { setQuery(e.target.value); onTextChange(e.target.value); setOpen(true); setCursor(0); }}
+        onFocus={() => { setOpen(true); setCursor(0); setPicking(false); }}
+        onChange={(e) => { setQuery(e.target.value); onTextChange(e.target.value); setOpen(true); setCursor(0); setPicking(true); }}
         onKeyDown={(e) => {
-          if (!open && (e.key === "ArrowDown" || e.key === "Enter")) { setOpen(true); return; }
-          if (e.key === "ArrowDown") { e.preventDefault(); setCursor((c) => Math.min(c + 1, results.length - 1)); }
-          if (e.key === "ArrowUp") { e.preventDefault(); setCursor((c) => Math.max(c - 1, 0)); }
-          if (e.key === "Enter" && open && results[cursor]) { e.preventDefault(); choose(results[cursor]); }
-          if (e.key === "Tab") close();
+          if (e.key === "Enter" && !(open && picking && results[cursor])) {
+            // Nothing typed: keep the current item (or leave an empty row) and let Enter move on.
+            close();
+            return;
+          }
+          if (!open && e.key === "ArrowDown") { e.preventDefault(); setOpen(true); return; }
+          if (e.key === "ArrowDown") { e.preventDefault(); setPicking(true); setCursor((c) => Math.min(c + 1, results.length - 1)); }
+          if (e.key === "ArrowUp") { e.preventDefault(); setPicking(true); setCursor((c) => Math.max(c - 1, 0)); }
+          if (e.key === "Enter" && open && results[cursor]) { e.preventDefault(); choose(results[cursor], true); }
+          if (e.key === "Tab" || e.key === "Escape") close();
         }}
         placeholder="Search item / code / barcode"
         className={cn("field-base h-8 rounded-sm pl-2 pr-8 text-[12px]", invalid && "field-error")}

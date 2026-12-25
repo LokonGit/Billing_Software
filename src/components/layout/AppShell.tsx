@@ -13,6 +13,7 @@ import { useSettingsStore } from "@/lib/store/useSettingsStore";
 import { configureFormatting } from "@/utils/format";
 import { cn } from "@/utils/cn";
 import { MainHeader } from "./MainHeader";
+import { KeyboardNavigator } from "./KeyboardNavigator";
 import { StatusBar } from "./StatusBar";
 
 const PAGES = [...NAVIGATION.flatMap((n) => n.children ?? []), ...REPORTS.flatMap((g) => g.items)];
@@ -59,7 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (hydrated && !authenticated && !isLogin) router.replace("/login");
   }, [hydrated, authenticated, isLogin, router]);
 
-  if (isLogin) return <>{children}</>;
+  if (isLogin) return <>{children}<KeyboardNavigator /></>;
   const ready = hydrated && authenticated;
 
   return (
@@ -89,6 +90,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {ready && <StatusBar />}
       {ready && <CommandPalette />}
       {ready && <ShortcutHelp />}
+      <KeyboardNavigator />
     </div>
   );
 }

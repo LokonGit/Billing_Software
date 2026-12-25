@@ -110,7 +110,16 @@ export function BillItemsTable({ lines, onChange, columns, priceField, calc, err
                       );
                     }
                     return (
-                      <td key={c.id} className={cn("px-2 py-1.5", WIDTHS[c.key])} title={err}>
+                      <td
+                        key={c.id}
+                        className={cn("px-2 py-1.5", WIDTHS[c.key])}
+                        title={err}
+                        // Keyboard: Enter skips columns filled from Item Master, starts at Qty after an item is picked,
+                        // and Enter on an empty item cell leaves the grid.
+                        data-enter-skip={c.key === "itemCode" || c.key === "unit" || c.key === "hsn" ? "" : undefined}
+                        data-after-pick={c.key === "qty" ? "" : undefined}
+                        data-row-lead={c.key === "itemName" ? "" : undefined}
+                      >
                         {cell}
                         {err && <p className="mt-0.5 text-[11px] text-red-600">{err}</p>}
                       </td>

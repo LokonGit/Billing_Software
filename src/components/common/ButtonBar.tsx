@@ -7,7 +7,7 @@ import { cn } from "@/utils/cn";
  */
 export function ButtonBar({ children, right, className }: { children: ReactNode; right?: ReactNode; className?: string }) {
   return (
-    <div className={cn("bar-tool sticky bottom-0 z-20 mt-2 md:bottom-[22px] flex flex-wrap items-center gap-1 border border-border-strong/70 px-2 py-1.5 print:hidden", className)}>
+    <div data-button-bar className={cn("bar-tool sticky bottom-0 z-20 mt-2 md:bottom-[22px] flex flex-wrap items-center gap-1 border border-border-strong/70 px-2 py-1.5 print:hidden", className)}>
       {children}
       {right && <div className="ml-auto flex flex-wrap items-center gap-2">{right}</div>}
     </div>
