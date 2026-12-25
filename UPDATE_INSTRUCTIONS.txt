@@ -1,19 +1,17 @@
-BillBook - Bill layout: Bill/Transport details, Receiver/Consignee (update)
-===========================================================================
-1. Stop the dev server (Ctrl+C).
-2. Extract this ZIP into the frontend root (BillBook/frontend/nextjs-frontend, the folder with package.json)
-   and choose "Replace All". 11 files: 9 replaced, 2 new. Nothing to delete, no npm install needed.
-3. Run:  npm run dev   and refresh the browser.
+BillBook - Deployment build fix (complete sync)
+================================================
+Why the deployment failed: files removed in the desktop-UI update (ClientDetails.tsx, useClientStore.ts, lib/mock/*, ...)
+were still in the deployed code. A ZIP can only add or replace files, so they were never deleted, and the
+production type check failed on them ("Module '@/types' has no exported member 'Client'").
 
-Printed sales invoice / credit note
-- Bill Details (Reverse Charge, Invoice Number, Invoice Date, State, State Code) | Transport Details (LR Number, LR Date, Place of Supply)
-- Details of Receiver (Billed To) | Details of Consignee - same fields: Name, Address, GSTIN Number, State, State Code
-- E-Invoice details now print below Bank Details.
+Fix:
+1. Extract this ZIP into the frontend root (BillBook/frontend/nextjs-frontend, the folder with package.json)
+   and choose "Replace All". It contains every changed file of BillBook up to the latest update, so it also
+   repairs any earlier update that was only partly applied. The 10 obsolete files are replaced by empty,
+   harmless placeholders - this alone makes the build pass.
+2. Recommended clean-up: run delete-obsolete.sh (macOS/Linux) or delete-obsolete.bat / .ps1 (Windows)
+   from the frontend root to remove those placeholders completely.
+3. Run: npm install   then   npm run build   (should finish with "Compiled successfully").
+4. Commit and push ALL changes, including the deleted files (e.g. "git add -A"), then redeploy.
 
-Sales bill screen
-- Same four panels; "Consignee Same as Billed Party" (ticked by default).
-  Untick to type consignee details - stored on the bill only, never added to the Party Master.
-- Remaining fields (Due Date, Reference, Contact, PIN, custom fields) are under "Other Details".
-
-Also fixed: pressing Esc to close a preview no longer also exits the bill.
-Purchase bills are unchanged. You can delete this file afterwards.
+You can delete this file afterwards.
