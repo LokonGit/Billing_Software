@@ -1,0 +1,272 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * BillBook "Desk" theme – a classic Windows accounting-desktop look:
+ * Verdana type, gradient title/menu/status bars, navy section headers, bordered grids with
+ * navy column titles, cream key columns, bevelled light-blue buttons and a yellow default button.
+ * Every colour is a CSS variable so Light and Dark are two complete, hand-picked palettes.
+ */
+@layer base {
+  :root {
+    --primary: 28 63 148;
+    --primary-hover: 20 48 120;
+    --primary-soft: 206 228 248;
+    --primary-fg: 255 255 255;
+
+    --bg: 255 255 255;
+    --surface: 255 255 255;
+    --surface-muted: 240 240 240;
+    --surface-sunken: 236 241 248;
+    --border: 196 205 218;
+    --border-strong: 127 157 185;
+    --fg: 0 0 0;
+    --fg-muted: 51 51 51;
+    --fg-subtle: 105 105 105;
+    --dr: 0 100 0;
+    --cr: 192 0 0;
+
+    /* Desk chrome */
+    --window: 240 244 250;
+    --head: 0 0 128;
+    --head-fg: 255 255 255;
+    --green: 0 128 0;
+    --purple: 128 0 128;
+    --gh-a: #5d8fdc;
+    --gh-b: #2f63b8;
+    --cream: 255 255 225;
+    --cream-strip: 255 251 230;
+    --select: 166 216 238;
+    --th-fg: 0 0 160;
+    --link-red: 204 0 0;
+    --focus-bg: 255 253 222;
+    --title-a: #e9f1fc;
+    --title-b: #c7daf2;
+    --menu-a: #f3f7fd;
+    --menu-b: #dce7f6;
+    --tool-a: #fbfcfe;
+    --tool-b: #e9eff8;
+    --status-a: #e4edf9;
+    --status-b: #c9daf0;
+    --btn-a: #f3f8fe;
+    --btn-b: #c6dbf4;
+    --btn-border: #7f9db9;
+    --btn-fg: 16 43 120;
+    --btn-pri-a: #fff4c9;
+    --btn-pri-b: #ffcf48;
+    --btn-pri-border: #d29b16;
+    --btn-pri-fg: 58 40 0;
+    --desk-a: rgba(120, 170, 230, 0.35);
+    --desk-b: #e1ecfa;
+
+    --cell-py: 0.22rem;
+    --font-sans: Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif;
+    --font-mono: Consolas, "Lucida Console", "DejaVu Sans Mono", monospace;
+    color-scheme: light;
+  }
+
+  .dark {
+    --primary: 128 170 240;
+    --primary-hover: 150 188 248;
+    --primary-soft: 32 56 94;
+    --primary-fg: 10 18 36;
+
+    --bg: 15 19 27;
+    --surface: 24 29 40;
+    --surface-muted: 33 40 55;
+    --surface-sunken: 20 25 35;
+    --border: 50 61 82;
+    --border-strong: 76 98 134;
+    --fg: 232 236 244;
+    --fg-muted: 186 194 210;
+    --fg-subtle: 135 146 166;
+    --dr: 110 205 140;
+    --cr: 255 125 125;
+
+    --window: 22 28 39;
+    --head: 22 48 118;
+    --head-fg: 235 241 255;
+    --green: 24 112 52;
+    --purple: 214 150 255;
+    --gh-a: #2d4f86;
+    --gh-b: #1d3663;
+    --cream: 44 42 26;
+    --cream-strip: 38 36 24;
+    --select: 30 72 110;
+    --th-fg: 150 186 255;
+    --link-red: 255 120 120;
+    --focus-bg: 38 40 24;
+    --title-a: #2c4066;
+    --title-b: #1c2b48;
+    --menu-a: #26324a;
+    --menu-b: #1b2539;
+    --tool-a: #212b3f;
+    --tool-b: #1a2233;
+    --status-a: #24324c;
+    --status-b: #1a253a;
+    --btn-a: #34507e;
+    --btn-b: #22395d;
+    --btn-border: #4f6e9f;
+    --btn-fg: 222 233 255;
+    --btn-pri-a: #c89c22;
+    --btn-pri-b: #8f6b0d;
+    --btn-pri-border: #d7ae3c;
+    --btn-pri-fg: 255 248 222;
+    --desk-a: rgba(50, 90, 160, 0.35);
+    --desk-b: #121a29;
+    color-scheme: dark;
+  }
+
+  [data-density="compact"] { --cell-py: 0.18rem; }
+  [data-density="comfortable"] { --cell-py: 0.3rem; }
+  [data-density="spacious"] { --cell-py: 0.5rem; }
+
+  html, body { background: rgb(var(--bg)); color: rgb(var(--fg)); }
+  html { font-size: 14px; }
+  body { font-family: var(--font-sans); font-size: 12px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+  * { @apply border-border; }
+  ::selection { background: rgb(var(--select)); color: rgb(var(--fg)); }
+  h1, h2, h3, h4 { font-weight: 700; }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"] { -moz-appearance: textfield; }
+}
+
+@layer components {
+  /* ── Panels ─────────────────────────────────────────── */
+  .card { @apply border border-border-strong/70 bg-surface; border-radius: 0; }
+  .panel-head {
+    @apply flex h-[22px] items-center gap-2 px-2 text-[12px] font-bold;
+    background: rgb(var(--head)); color: rgb(var(--head-fg));
+  }
+  .panel-head-green { background: rgb(var(--green)); }
+  .panel-head h3, .panel-head h2, .panel-head p { color: inherit; }
+
+  /* ── Fields ─────────────────────────────────────────── */
+  .field-base {
+    @apply h-[26px] w-full border bg-surface px-1.5 text-[12px] text-fg placeholder:text-fg-subtle
+      focus:outline-none disabled:cursor-not-allowed disabled:text-fg-muted;
+    border-color: rgb(var(--border-strong) / 0.75);
+    border-radius: 0;
+  }
+  .field-base:focus { border-color: rgb(var(--primary)); background-color: rgb(var(--focus-bg)); box-shadow: inset 0 0 0 1px rgb(var(--primary) / 0.25); }
+  .field-base:disabled, .field-base[readonly] { background-color: rgb(var(--surface-muted)); }
+  .field-error { border-color: #d32f2f !important; }
+  .label { @apply mb-0.5 block text-[12px] font-bold text-fg; }
+  .td { padding-top: var(--cell-py); padding-bottom: var(--cell-py); @apply border border-border px-2; }
+  .th { @apply border px-2 py-[3px] text-left text-[12px] font-bold text-white; border-color: rgb(var(--border-strong)); background: linear-gradient(to bottom, var(--gh-a), var(--gh-b)); }
+
+  /* Accounting helpers */
+  .amt { @apply text-right tabular-nums; }
+  .dr { color: rgb(var(--dr)); }
+  .cr { color: rgb(var(--cr)); }
+  .kbd {
+    @apply inline-flex h-[17px] min-w-[17px] items-center justify-center border border-border-strong bg-surface-muted px-1
+      font-mono text-[10.5px] font-bold leading-none text-fg-muted;
+    border-radius: 2px;
+  }
+  .section-title { @apply text-[12px] font-bold; color: rgb(var(--th-fg)); }
+  .link-red { color: rgb(var(--link-red)); text-decoration: underline; font-weight: 700; }
+
+  /* ── Grids ──────────────────────────────────────────── */
+  .table-grid { @apply w-full border-collapse text-[12px]; }
+  :where(.table-grid) th { @apply border px-2 py-[3px] text-left text-[12px] font-bold text-white; border-color: rgb(var(--border-strong)); background: linear-gradient(to bottom, var(--gh-a), var(--gh-b)); }
+  :where(.table-grid th) a, :where(.table-grid th) button { color: inherit; }
+  :where(.table-grid) td { @apply border border-border px-2 py-[3px] align-top; }
+  :where(.table-grid tfoot) td { @apply border-t-2 border-border-strong font-bold; background: rgb(var(--surface-muted)); }
+  :where(.table-grid tbody tr:hover) td { background: rgb(var(--primary-soft) / 0.6); }
+
+  /* Desktop data grid: blue column heads, cream key column, light-blue selection. */
+  .grid-desk { @apply w-full border-collapse text-[12px]; }
+  .grid-desk th {
+    @apply sticky top-0 z-[1] border px-2 py-[3px] text-left text-[12px] font-bold text-white;
+    background: linear-gradient(to bottom, var(--gh-a), var(--gh-b)); border-color: rgb(var(--border-strong));
+  }
+  .grid-desk td { @apply border border-border px-2 py-[3px]; }
+  .grid-desk td.key-col { background: rgb(var(--cream)); font-weight: 700; }
+  .grid-desk tbody tr:hover td { background: rgb(var(--primary-soft) / 0.6); }
+  .grid-desk tbody tr.is-selected td { background: rgb(var(--select)); }
+  .grid-desk tbody tr.filler:hover td { background: transparent; }
+  .grid-desk tbody tr.filler:hover td.key-col { background: rgb(var(--cream)); }
+  .fav-link { @apply text-[13px] font-bold; color: rgb(var(--head)); }
+  .dark .fav-link { color: rgb(var(--th-fg)); }
+  .fav-link:hover { background: rgb(var(--select)); text-decoration: underline; }
+
+  /* ── Bars & buttons ─────────────────────────────────── */
+  .bar-title { background: linear-gradient(to bottom, var(--title-a), var(--title-b)); }
+  .bar-menu { background: linear-gradient(to bottom, var(--menu-a), var(--menu-b)); }
+  .bar-tool { background: linear-gradient(to bottom, var(--tool-a), var(--tool-b)); }
+  .bar-status { background: linear-gradient(to bottom, var(--status-a), var(--status-b)); }
+  .btn-desk {
+    background: linear-gradient(to bottom, var(--btn-a), var(--btn-b));
+    border: 1px solid var(--btn-border);
+    color: rgb(var(--btn-fg));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
+  }
+  .btn-desk:hover { filter: brightness(1.05); border-color: rgb(var(--primary)); }
+  .btn-desk:active { filter: brightness(0.94); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2); }
+  .btn-default {
+    background: linear-gradient(to bottom, var(--btn-pri-a), var(--btn-pri-b));
+    border: 1px solid var(--btn-pri-border);
+    color: rgb(var(--btn-pri-fg));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+  }
+  .btn-default:hover { filter: brightness(1.04); }
+  .btn-default:active { filter: brightness(0.94); }
+  .dark .btn-desk, .dark .btn-default { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08); }
+
+  /* Desktop (dashboard) background with soft blue waves. */
+  .desk-bg {
+    background:
+      radial-gradient(ellipse 60% 55% at 88% 78%, var(--desk-a), transparent 70%),
+      radial-gradient(ellipse 45% 35% at 65% 100%, var(--desk-a), transparent 70%),
+      linear-gradient(165deg, rgb(var(--bg)) 50%, var(--desk-b) 100%);
+  }
+
+  /* MDI child window */
+  .win { @apply border bg-[rgb(var(--window))]; border-color: rgb(var(--border-strong)); box-shadow: 1px 1px 0 rgb(0 0 0 / 0.08); }
+  .win-title { @apply flex h-[24px] items-center gap-2 border-b px-2 text-[12px]; border-color: rgb(var(--border-strong)); }
+  .cream-strip { background: rgb(var(--cream-strip)); }
+
+  .scrollbar-thin::-webkit-scrollbar { height: 12px; width: 12px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: rgb(var(--surface-muted)); }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: rgb(var(--border-strong) / 0.8); border: 2px solid rgb(var(--surface-muted)); }
+}
+
+.print-portal { display: none; }
+.print-only { display: none; }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 10mm 14mm 10mm;
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; color: #333; }
+  }
+  :root, .dark {
+    --bg: 255 255 255; --surface: 255 255 255; --surface-muted: 240 240 240; --surface-sunken: 255 255 255; --window: 255 255 255;
+    --border: 170 170 170; --border-strong: 110 110 110; --fg: 0 0 0; --fg-muted: 40 40 40; --fg-subtle: 80 80 80; --dr: 0 0 0; --cr: 0 0 0;
+    --th-fg: 0 0 0; --cream: 255 255 255; --cream-strip: 255 255 255; --head: 0 0 0;
+  }
+  .card, .win { border: none !important; box-shadow: none !important; background: #fff !important; }
+  .win-title { display: none !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  .statement, .statement * { color: #000 !important; }
+  .statement table { font-size: 10px; }
+  .statement th, .statement td { padding-top: 2px !important; padding-bottom: 2px !important; }
+  a { text-decoration: none !important; }
+  html, body { background: #fff !important; color: #000 !important; font-size: 10.5px; }
+  .desk-bg { background: #fff !important; }
+  .table-grid th, .th, .grid-desk th { background: #ececec !important; color: #000 !important; }
+  .grid-desk td.key-col { background: #fff !important; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  body.printing-doc > *:not(.print-portal) { display: none !important; }
+  body.printing-doc .print-portal { display: block !important; }
+  body.printing-doc { margin: 0 !important; }
+  .statement table { page-break-inside: auto; }
+  .statement tr { page-break-inside: avoid; }
+  .statement thead { display: table-header-group; }
+  .statement tfoot { display: table-footer-group; }
+}

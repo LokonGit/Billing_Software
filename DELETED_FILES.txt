@@ -1,0 +1,15 @@
+Files to DELETE from the frontend root (nextjs-frontend) after extracting this ZIP.
+Run delete-obsolete.bat / delete-obsolete.ps1 (Windows) or delete-obsolete.sh (macOS/Linux) from the frontend root,
+or delete them by hand. Then also remove the now-empty folder src/lib/mock.
+
+src/components/dashboard/ClientDetails.tsx
+src/components/dashboard/ClientFormModal.tsx
+src/components/dashboard/ClientOverviewTable.tsx
+src/components/layout/ThemeToggle.tsx
+src/lib/mock/bills.ts
+src/lib/mock/clients.ts
+src/lib/mock/masters.ts
+src/lib/mock/random.ts
+src/lib/store/useClientStore.ts
+src/types/clients.ts
+src/lib/mock/   (folder, empty after the above)

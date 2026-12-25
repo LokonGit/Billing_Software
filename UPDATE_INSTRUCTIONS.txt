@@ -1,0 +1,19 @@
+BillBook - Bill layout: Bill/Transport details, Receiver/Consignee (update)
+===========================================================================
+1. Stop the dev server (Ctrl+C).
+2. Extract this ZIP into the frontend root (BillBook/frontend/nextjs-frontend, the folder with package.json)
+   and choose "Replace All". 11 files: 9 replaced, 2 new. Nothing to delete, no npm install needed.
+3. Run:  npm run dev   and refresh the browser.
+
+Printed sales invoice / credit note
+- Bill Details (Reverse Charge, Invoice Number, Invoice Date, State, State Code) | Transport Details (LR Number, LR Date, Place of Supply)
+- Details of Receiver (Billed To) | Details of Consignee - same fields: Name, Address, GSTIN Number, State, State Code
+- E-Invoice details now print below Bank Details.
+
+Sales bill screen
+- Same four panels; "Consignee Same as Billed Party" (ticked by default).
+  Untick to type consignee details - stored on the bill only, never added to the Party Master.
+- Remaining fields (Due Date, Reference, Contact, PIN, custom fields) are under "Other Details".
+
+Also fixed: pressing Esc to close a preview no longer also exits the bill.
+Purchase bills are unchanged. You can delete this file afterwards.
